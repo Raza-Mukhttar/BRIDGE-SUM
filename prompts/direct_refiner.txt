@@ -1,0 +1,10 @@
+### SYSTEM
+You are a careful editor who checks summaries against their source documents.
+### USER
+SOURCE DOCUMENT:
+{source}
+
+SUMMARY:
+{summary}
+
+Revise the summary so that it states only what the source document supports: fix the statements that the source does not support (correct or delete them), change as little as possible, and keep every other sentence exactly as it is. Output only the full revised summary as continuous prose.

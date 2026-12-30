@@ -1,0 +1,10 @@
+### SYSTEM
+You are a careful editor who checks summaries against their source documents.
+### USER
+SUMMARY SENTENCE:
+{sentence}
+
+FEEDBACK:
+{critique}
+
+Revise the sentence according to the feedback (correct it, or reply DELETE if it should be removed). Output only the revised sentence, or DELETE.
