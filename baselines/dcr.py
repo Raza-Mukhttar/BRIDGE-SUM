@@ -310,14 +310,14 @@ def run_source(hosts: str, p: str):
     for h in todo:
         ks = [k for k in plain if k[0] == h]
         for k, o in zip(ks, llm.chat_many([(SYS, plain[k]) for k in ks], REFINE_MAX)):
-            new["dcr-rerun", k] = o.strip()
+            new["dcr-same_critiques", k] = o.strip()
     ks = sorted(srcp, key=lambda k: (k[1], k[0]))
     for k, o in zip(ks, llm.chat_many([(SYS, srcp[k]) for k in ks], REFINE_MAX)):
         new["dcr-source", k] = o.strip()
     for h in todo:
         write_jsonl(OUTPUTS / p / f"dcr-critiques_{h}{suf}.jsonl", [{"doc_id": r["doc_id"], "flags": [[s, x] for s, x in flags[h, r["doc_id"]]],
                                                                       "critiques": fb.get((h, r["doc_id"]), [])} for r in rows[h]])
-        for name in ("dcr-rerun", "dcr-source"):
+        for name in ("dcr-same_critiques", "dcr-source"):
             out = []
             for r in rows[h]:
                 k = (h, r["doc_id"])
@@ -325,8 +325,8 @@ def run_source(hosts: str, p: str):
                 out.append({"doc_id": r["doc_id"], "system": f"{name}_{h}", "host": h, "summary": s, "words": len(s.split()),
                             "flagged": len(flags[k]), "edited": (name, k) in new, "dcr_skipped_long": k in fb and (name, k) not in new, **meta[k]})
             write_jsonl(OUTPUTS / p / f"{name}_{h}{suf}.jsonl", out)
-        log.info("%s %s: %d docs, rerun refines %d, source refines %d (%d truncated)", h, p, len(rows[h]),
-                 sum(("dcr-rerun", (h, r["doc_id"])) in new for r in rows[h]), sum(("dcr-source", (h, r["doc_id"])) in new for r in rows[h]),
+        log.info("%s %s: %d docs, same-critique refines %d, source refines %d (%d truncated)", h, p, len(rows[h]),
+                 sum(("dcr-same_critiques", (h, r["doc_id"])) in new for r in rows[h]), sum(("dcr-source", (h, r["doc_id"])) in new for r in rows[h]),
                  sum(meta[h, r["doc_id"]]["truncated"] for r in rows[h] if (h, r["doc_id"]) in srcp))
     llm.close()
 
@@ -417,7 +417,7 @@ def run_sentence_edits(hosts: str, p: str):
         log.info("dcr-sentence_edits %s %s: %d docs, %d sentence refines", h, p, len(out), sum(x["calls_refine"] for x in out))
 
 
-MERGE = {"default": ["dcr"], "bundles": ["dcr-bundles"], "budget": ["dcr-budget"], "source": ["dcr-critiques", "dcr-rerun", "dcr-source"],
+MERGE = {"default": ["dcr"], "bundles": ["dcr-bundles"], "budget": ["dcr-budget"], "source": ["dcr-critiques", "dcr-same_critiques", "dcr-source"],
          "sentence_edits": ["dcr-sentence_edits"]}
 
 
