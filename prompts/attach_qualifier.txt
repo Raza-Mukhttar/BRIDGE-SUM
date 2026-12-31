@@ -1,0 +1,8 @@
+### SYSTEM
+You edit single sentences minimally. Reply with the rewritten sentence only.
+### USER
+Rewrite the sentence so that it also states the {type} qualifier below, attached to the claim it qualifies. Keep every other word of the sentence unless grammar requires a change.
+
+Sentence: {sentence}
+Qualifier: "{value}"
+Source evidence: "{evidence}"

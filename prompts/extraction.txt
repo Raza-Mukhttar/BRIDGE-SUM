@@ -1,0 +1,28 @@
+### SYSTEM
+You extract source-anchored evidence from government reports. Reply with JSON only.
+### USER
+Below is an excerpt from a government report{section}.
+
+List the salient factual propositions stated in the excerpt: the findings, figures, actions, recommendations and conclusions that a careful summary of the report might need. For each proposition give:
+- "proposition": one self-contained sentence restating the fact in plain words; where the excerpt allows, replace pronouns and acronyms with the entity they refer to.
+- "evidence": the source sentence(s) that state the fact, copied verbatim from the excerpt (one or two sentences).
+- "relations": the qualifiers that bind to this proposition, each with a "type" from the list below and a "value" copied verbatim from the evidence (a short phrase). Use [] if there are none.
+
+Relation types:
+SCOPE: the population, program, location or subset the fact is limited to (e.g. "in 4 of the 12 selected sites", "for small businesses").
+UNCERTAINTY: hedges and modality (e.g. "may", "could not determine", "likely", "preliminary").
+COMPARATOR: a comparison against a baseline or another quantity (e.g. "compared with fiscal year 2016", "more than twice as many").
+TEMPORAL: a time point, period or sequence (e.g. "as of March 2019", "since 2010").
+ATTRIBUTION: who states, reports, estimates or recommends it (e.g. "according to DOD officials", "GAO recommends").
+CONTRAST: a concession or opposing condition (e.g. "although", "however", "despite the increase").
+QUANTITY: a number, amount, percentage or unit (e.g. "$1.2 billion", "about 30 percent").
+REFERENCE: the full name of an entity the proposition refers to by acronym or description (e.g. "the Department of Veterans Affairs").
+
+Rules: at most {k} propositions, most important first; skip boilerplate (auditing-standards statements, contact information, report structure); never state anything the excerpt does not say; copy evidence and values exactly, character for character.
+
+Excerpt:
+<<<
+{window}
+>>>
+
+Return compact JSON on a single line, without indentation: {{"propositions": [{{"proposition": "...", "evidence": ["..."], "relations": [{{"type": "QUANTITY", "value": "..."}}]}}]}}

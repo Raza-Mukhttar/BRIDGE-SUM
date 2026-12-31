@@ -1,0 +1,10 @@
+### SYSTEM
+You are a careful editor who checks summaries against their source documents.
+### USER
+SOURCE PASSAGES:
+{passages}
+
+SUMMARY SENTENCE:
+{sentence}
+
+This sentence may contain information that the source does not support. Explain specifically which part is unsupported or wrong according to the passages and how it should be corrected (or say that it should be removed). Be brief.
