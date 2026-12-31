@@ -1,6 +1,6 @@
 # Bridge-Sum
 
-Code, configurations and prompts for the paper *Consistency Gains Are Not Enough: Content Retention in Post-Hoc
+*Consistency Gains Are Not Enough: Content Retention in Post-Hoc
 Refinement of Long-Document Summaries* (anonymous submission). Bridge-Sum refines a stored host summary with typed,
 evidence-bound edits: it extracts source facts (evidence bundles) from the source, aligns the summary to them, detects
 five types of problems, plans at most four typed edits, realises them with a 7B model and accepts each edit only if it
