@@ -1,2 +1,0 @@
-name: bridgesum-no_corrections
-planner: {skip: [UNSUPPORTED, MISATTACHED, AMBIGUOUS_REFERENCE]}
