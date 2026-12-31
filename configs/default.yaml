@@ -1,0 +1,65 @@
+# Bridge-Sum configuration evaluated in the paper (implementation appendix).
+# A variant file in configs/variants/ overrides only the keys it lists.
+
+name: bridgesum                  # system name in output files: OUTPUTS/<p>/<name>_<host>.jsonl
+
+preprocess:                        # sentence-aligned, overlapping source windows
+  window_words: 400
+  window_stride: 200
+  keep_section_headings: true
+
+extraction:                        # evidence-bundle extractor (bridgesum/extraction.py)
+  model: Qwen/Qwen2.5-7B-Instruct
+  revision: a09a35458c702b33eeacc393d103063234e8bc28
+  max_model_len: 8192              # vLLM context
+  max_new_tokens: 2048
+  temperature: 0.0                 # greedy
+  max_propositions: 8              # per window
+  fuzzy_quote: 0.8                 # evidence quote kept if >= 80% of its word 4-grams lie in <= 3 consecutive sentences
+  max_quote_run: 3
+  merge_jaccard: 0.6               # near-duplicate propositions merged (content-token Jaccard)
+  screening_threshold: 0.5         # MiniCheck(evidence +-1 sentence => proposition); bundles below are dropped
+  max_windows: null                # null = every window; an integer keeps bundles from that many evenly spaced windows
+  importance_weights: {centrality: 0.4, position: 0.25, extractor_rank: 0.25, heading: 0.1}
+
+alignment:                         # bridgesum/alignment.py
+  retriever: sentence-transformers/all-mpnet-base-v2
+  retriever_revision: e8c3b32edf5434bc2275fc9bab85f82640a19130
+  tau_link: 0.5
+  tau_sup: 0.5
+  k_units: 50                      # most important bundles always considered
+  k_retr: 3                        # nearest bundles per summary sentence
+
+defects:                           # bridgesum/defects.py
+  tau_sup: 0.5
+  tau_uncertain: 0.3               # UNSUPPORTED: no linked bundle and support < 0.3
+  replace_min_cos: 0.6
+  required_relations: [SCOPE, UNCERTAINTY, COMPARATOR, TEMPORAL, CONTRAST]
+
+planner:                           # bridgesum/planner.py
+  salience: fitted                 # fitted 12-feature ranker (bridgesum/salience.py)
+  s_top: 10                        # most salient unexpressed units eligible for ADD-FACT
+  n_uncovered: 14                  # candidate units shown: uncovered ...
+  n_relational: 10                 # ... and covered units with an unexpressed or displaced relation
+  max_ops: 4                       # edit cap
+  attach: null                     # null = every required relation type
+  priority: [UNSUPPORTED, MISATTACHED, AMBIGUOUS_REFERENCE, UNDERSPECIFIED, MISSING]
+  skip: []                         # defect types never repaired (operation ablations)
+  defect_order: priority           # priority | random (seeded per document)
+
+realizer:                          # sentence rewrites for Replace-Claim, Add-Fact, Attach-Qualifier, Rebind-Relation
+  model: Qwen/Qwen2.5-7B-Instruct
+  revision: a09a35458c702b33eeacc393d103063234e8bc28
+  max_model_len: 8192
+  max_new_tokens: 200
+  gpu_memory_utilization: 0.6
+
+verifier:                          # bridgesum/verifier.py
+  enabled: true                    # false = every applicable edit is accepted
+  tau_support: 0.5
+  tau_bind: 0.5
+  tau_preserve: 0.5
+  tau_redundant: 0.5
+  max_added_words_op: 60
+  max_added_ratio: 0.25
+  max_rounds: 8

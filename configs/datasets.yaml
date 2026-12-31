@@ -1,0 +1,77 @@
+# The five evaluation samples (300 documents each), drawn by data/download.py.
+# Sampling: random.Random(f"{seed}|{seed_key}").sample(eligible, 300) over the eligible documents in official order.
+# Word counts are whitespace tokens (str.split()).
+
+govreport:
+  partition: govreport
+  role: development
+  source: ccdv/govreport-summarization      # parquet document/<split>-*.parquet, columns report / summary
+  revision: 4e21184e01ae8017e2c036e180fe5e541fef60a0
+  official_split: test                      # 973 documents
+  seed: 20261021
+  seed_key: test2            # fixed string mixed into the seed
+  eligibility: {min_source_words: 1500, max_source_words: 20000, min_reference_words: 100}
+  exclusion: documents in the GovReport train / validation / test samples below (matched by SHA-1 of the first 2,000 source characters)
+  eligible: 642
+  size: 300
+  doc_id: govreport-test-<official index>
+  prior_samples:                            # drawn first, in this order, with the same eligibility; their documents are excluded from the sample above
+    train: {official_split: train, size: 1000, eligible: 16570}       # training data of the salience model
+    validation: {official_split: validation, size: 500, eligible: 927}  # validation data of the salience model
+    test: {official_split: test, size: 300, eligible: 944}
+
+pubmed:
+  partition: pubmed
+  role: development
+  source: ccdv/pubmed-summarization         # columns article / abstract
+  revision: 6b30a2cae59b11ed77cb19959bffccbbd18e1106
+  official_split: test
+  seed: 20261024
+  seed_key: pm_test            # fixed string mixed into the seed
+  eligibility: {min_source_words: 1000, max_source_words: 20000, min_reference_words: 100}
+  text_normalization: punctuation re-joined and sentence starts capitalised (data/download.py pubmed_text)
+  eligible: 5460
+  size: 300
+  doc_id: pm-test-<official index>
+
+billsum:
+  partition: billsum
+  role: held-out
+  source: FiscalNote/billsum                # data/test-00000-of-00001.parquet, columns text / summary
+  revision: 3d8510441c06a3d9dfb32eb0d7f80151730bcc4f
+  official_split: test                      # 3,269 documents
+  seed: 20261102
+  seed_key: bs_test            # fixed string mixed into the seed
+  eligibility: {min_source_words: 1000, max_source_words: 20000, min_reference_words: 100}
+  text_normalization: hard-wrapped lines joined, paragraph breaks kept
+  eligible: 1547
+  size: 300
+  doc_id: bs-test-<official index>
+
+ectsum:
+  partition: ectsum
+  role: held-out
+  source: https://github.com/rajdeep345/ECTSum   # data/final/test/ects/*.txt (transcripts), gt_summaries/*.txt (references)
+  revision: 6909f1fc543104c1c60cf9de63e799f6620d1b0a
+  official_split: test                      # 495 documents, in sorted file-name order
+  seed: 20261102
+  seed_key: ect_test            # fixed string mixed into the seed
+  eligibility: {min_source_words: 1000, max_source_words: 20000, min_reference_words: 20}   # references have a median of 34 words
+  eligible: 355
+  size: 300
+  doc_id: ect-<file stem>
+
+multi_lexsum:
+  partition: multilexsum
+  role: held-out
+  source: allenai/multi_lexsum              # releases/v20230518/{test,sources}.json
+  revision: 055f5fa5300a5fdefb5b691c4d6c1e58f485b379
+  official_split: test                      # 908 cases with a long summary
+  reference: summary/long
+  source_text: all case documents of a case, in listed order, joined by blank lines
+  seed: 20261102
+  seed_key: mls_test            # fixed string mixed into the seed
+  eligibility: {min_source_words: 1000, max_source_words: 20000, min_reference_words: 100}
+  eligible: 413
+  size: 300
+  doc_id: mls-<case id>

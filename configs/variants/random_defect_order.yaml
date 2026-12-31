@@ -1,0 +1,2 @@
+name: bridgesum-random_defect_order
+planner: {defect_order: random}
